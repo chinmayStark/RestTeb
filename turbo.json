@@ -5,7 +5,11 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**", "src/generated/**"]
+    },
+    "generate": {
+      "cache": false,
+      "outputs": ["src/generated/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]

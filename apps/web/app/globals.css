@@ -1,50 +1,115 @@
+@import "tailwindcss";
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --rt-forest: #153d32;
+  --rt-emerald: #287a5a;
+  --rt-cream: #f8f6f0;
+  --rt-offwhite: #fcfbf8;
+  --rt-gold: #d6a85f;
+  --rt-charcoal: #222923;
+
+  --background: var(--rt-cream);
+  --foreground: var(--rt-charcoal);
+  --accent: var(--rt-emerald);
+  --accent-soft: color-mix(in srgb, var(--rt-emerald) 16%, white);
+  --panel: #ffffff;
+  --muted: color-mix(in srgb, var(--rt-charcoal) 55%, white);
+  --border: color-mix(in srgb, var(--rt-forest) 12%, white);
+  --danger: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  min-height: 100%;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 a {
-  color: inherit;
   text-decoration: none;
 }
 
-.imgDark {
-  display: none;
+/* Primary green CTAs — force light text so Link (<a>) never inherits body charcoal */
+.rt-btn-primary {
+  color: #fcfbf8 !important;
 }
 
-@media (prefers-color-scheme: dark) {
+.rt-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms ease;
+}
+
+.rt-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes rt-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.rt-float {
+  animation: rt-float 5.5s ease-in-out infinite;
+}
+
+.rt-float-delayed {
+  animation: rt-float 6.2s ease-in-out infinite;
+  animation-delay: 0.8s;
+}
+
+@keyframes rt-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+.rt-pulse {
+  animation: rt-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
   html {
-    color-scheme: dark;
+    scroll-behavior: auto;
   }
 
-  .imgLight {
-    display: none;
+  .rt-reveal,
+  .rt-reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
-  .imgDark {
-    display: unset;
+
+  .rt-float,
+  .rt-float-delayed,
+  .rt-pulse {
+    animation: none;
   }
 }

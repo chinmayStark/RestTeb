@@ -1,159 +1,84 @@
-# Turborepo starter
+# RestTab (Vibethon)
 
-This Turborepo starter is maintained by the Turborepo core team.
+Restaurant reservation platform: customers book tables; managers design floor plans and run the floor; waiters seat and release guests. Realtime table status updates over Socket.IO.
 
-## Using this example
+## Stack
 
-Run the following command:
+| Layer | Tech |
+|-------|------|
+| Web app + REST APIs | Next.js 16 (App Router) — `apps/web` |
+| Realtime / sockets | Express 5 + Socket.IO — `apps/server` |
+| Data & domain logic | Prisma 7 + PostgreSQL — `packages/database` |
+| Monorepo | Turborepo + pnpm |
 
-```sh
-npx create-turbo@latest
-```
+Domain APIs live in Next.js (`/api/*`). The Express server handles Socket.IO and an internal emit bridge only.
 
-## What's inside?
+## Quick start
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Full steps: **[SETUP.md](./SETUP.md)**.
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install
+# configure .env files (see SETUP.md)
+pnpm --filter @repo/database generate
+pnpm --filter @repo/database db:push
+pnpm --filter @repo/database db:constraints
+pnpm --filter @repo/database db:seed
+pnpm dev
 ```
 
-Without global `turbo`, use your package manager:
+- Web: http://localhost:3000  
+- Socket server: http://localhost:4000  
+
+## Seed logins
+
+Password for all demo users: `password123`
+
+| Role | Email |
+|------|--------|
+| Customer | `customer1@vibethon.test` |
+| Manager | `manager@vibethon.test` |
+| Owner | `owner@vibethon.test` |
+| Waiter | `waiter@vibethon.test` |
+
+Demo restaurant: **Demo Bistro** (`00000000-0000-4000-8000-000000000001`) with a seeded **Main Floor** layout.
+
+## Main routes
+
+| Path | Who | Purpose |
+|------|-----|---------|
+| `/` | Public | RestTab marketing homepage |
+| `/login`, `/register` | Public | Auth |
+| `/restaurants` | Customer | Browse & book |
+| `/reservations` | Customer | My reservations |
+| `/dashboard` | Signed-in | Role hub |
+| `/manager` | Manager / Owner | Tables, staff, floor overview |
+| `/dashboard/restaurants/[id]/floor-plan` | Manager / Owner | Interactive floor-plan designer |
+| `/waiter` | Waiter+ | Seat / release tables |
+
+## Architecture notes
+
+- **Auth**: NextAuth credentials (email + `passwordHash`). No Google OAuth.
+- **Realtime**: Client gets a JWT from `GET /api/socket-token`, connects to Express. Rooms: `restaurant:{id}`, `:staff`, `:managers`.
+- **Emits**: Next.js posts to Express `POST /api/v1/internal/emit` with `INTERNAL_EMIT_SECRET`.
+- **Floor plans**: `RestaurantFloor` + `FloorPlanElement`; tables store layout fields. Save uses optimistic concurrency (`version` / `expectedVersion`). Editor uses Three.js + React Three Fiber + Zustand.
+
+## Useful scripts
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+pnpm dev                                          # web + server
+pnpm build                                        # turbo build
+pnpm check-types                                  # typecheck all
+pnpm --filter @repo/database generate             # Prisma client
+pnpm --filter @repo/database db:push              # sync schema
+pnpm --filter @repo/database db:constraints       # exclusion / unique constraints
+pnpm --filter @repo/database db:seed              # demo data
+pnpm --filter @repo/database test                 # domain service tests
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Packages
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- `apps/web` — UI + REST
+- `apps/server` — Socket.IO + internal emit
+- `packages/database` — Prisma schema, client, domain services
+- `packages/ui`, `packages/eslint-config`, `packages/typescript-config` — shared tooling
