@@ -59,10 +59,10 @@ export function RestaurantOwnerSection() {
               ))}
             </ul>
             <Link
-              href="/register"
+              href="/register?type=restaurant"
               className="rt-btn-primary mt-8 inline-flex rounded-full bg-[var(--rt-forest)] px-6 py-3 text-sm font-semibold transition hover:bg-[var(--rt-emerald)]"
             >
-              Start Managing Your Restaurant
+              Restaurant Registration
             </Link>
           </div>
         </Reveal>

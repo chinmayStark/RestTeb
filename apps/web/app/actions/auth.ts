@@ -63,6 +63,8 @@ export async function registerWithCredentials(
   }
 
   const { email, password, name } = parsed.data;
+  const intent = String(formData.get("intent") ?? "");
+  const redirectTo = intent === "restaurant" ? "/manager" : "/dashboard";
   const existing = await prisma.user.findUnique({ where: { email } });
 
   if (existing) {
@@ -83,7 +85,7 @@ export async function registerWithCredentials(
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/dashboard",
+      redirectTo,
     });
     return { success: "Account created" };
   } catch (error) {

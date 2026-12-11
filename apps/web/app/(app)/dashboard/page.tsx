@@ -33,12 +33,16 @@ export default async function DashboardPage() {
           <h2 className="font-semibold">My reservations</h2>
           <p className="text-sm text-[var(--muted)]">View and cancel</p>
         </Link>
-        {isManager ? (
-          <Link href="/manager" className="rounded-2xl border bg-white p-5">
-            <h2 className="font-semibold">Manager dashboard</h2>
-            <p className="text-sm text-[var(--muted)]">Tables, staff, floor plan</p>
-          </Link>
-        ) : null}
+        <Link href="/manager" className="rounded-2xl border bg-white p-5">
+          <h2 className="font-semibold">
+            {isManager ? "Restaurant Manager" : "Restaurant Registration"}
+          </h2>
+          <p className="text-sm text-[var(--muted)]">
+            {isManager
+              ? "Tables, staff, reservations, floor plan"
+              : "Register your restaurant name and become the owner"}
+          </p>
+        </Link>
         {isStaff ? (
           <Link href="/waiter" className="rounded-2xl border bg-white p-5">
             <h2 className="font-semibold">Waiter dashboard</h2>

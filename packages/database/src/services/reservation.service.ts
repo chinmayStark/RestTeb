@@ -37,6 +37,22 @@ export async function createReservation(
     throw new DomainError(403, "Cannot create reservation for another customer");
   }
 
+  if (!(input.startAt instanceof Date) || Number.isNaN(input.startAt.getTime())) {
+    throw new DomainError(400, "Invalid start time");
+  }
+  if (!(input.endAt instanceof Date) || Number.isNaN(input.endAt.getTime())) {
+    throw new DomainError(400, "Invalid end time");
+  }
+  if (input.endAt <= input.startAt) {
+    throw new DomainError(400, "End time must be after start time");
+  }
+  if (input.guestCount < 1) {
+    throw new DomainError(400, "Guest count must be at least 1");
+  }
+  if (!input.asManager && input.startAt.getTime() < Date.now() - 60_000) {
+    throw new DomainError(400, "Cannot book a time in the past");
+  }
+
   const availability = await getAvailableTables(prisma, {
     restaurantId: input.restaurantId,
     startAt: input.startAt,

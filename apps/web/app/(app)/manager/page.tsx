@@ -16,9 +16,9 @@ export default async function ManagerPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold">Manager</h1>
+      <h1 className="text-3xl font-semibold">Restaurant Manager</h1>
       <p className="mt-2 text-sm text-[var(--muted)]">
-        Manage restaurant details, tables, staff, reservations and floor plan.
+        Restaurant registration, tables, staff, reservations, waitlist, and floor plan.
       </p>
       <ManagerClient
         memberships={managed.map((m) => ({
