@@ -29,4 +29,4 @@
 ## Notes
 - Prisma `PRISMA_CLIENT_EPOCH` — bump after schema model changes (stale global → `restaurantFloor` undefined 500s)
 - `handleRouteError` duck-types DomainError; surfaces Error.message in non-production
-- Docs: `README.md`, `SETUP.md`
+- Docs: `README.md`, `SETUP.md`, `prompt.md` (archives homepage + floor-plan + audit prompts)
